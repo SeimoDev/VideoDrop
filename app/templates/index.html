@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VideoDrop Console</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+<header class="topbar">
+    <div>
+        <h1>VideoDrop</h1>
+        <p>DLNA + AirPlay LAN Casting Console</p>
+    </div>
+    <form method="post" action="{{ url_for('main.logout') }}">
+        <button type="submit" class="ghost-btn">Log out</button>
+    </form>
+</header>
+
+<main class="layout">
+    <section class="panel">
+        <div class="panel-title">
+            <h2>Devices</h2>
+            <div class="actions">
+                <button id="discover-btn" type="button">Discover</button>
+                <button id="refresh-devices-btn" type="button" class="ghost-btn">Refresh</button>
+            </div>
+        </div>
+        <ul id="device-list" class="device-list"></ul>
+    </section>
+
+    <section class="panel">
+        <h2>Scan Subnets</h2>
+        <form id="subnet-form">
+            <label for="scan-subnets">CIDR list (comma/newline separated, e.g. 192.168.1.0/24)</label>
+            <textarea id="scan-subnets" rows="3" placeholder="192.168.1.0/24,10.0.0.0/24"></textarea>
+            <button type="submit">Save and re-scan</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Cast Local File</h2>
+        <form id="upload-form">
+            <label for="upload-file">Select video file</label>
+            <input id="upload-file" name="file" type="file" accept="video/*,.m3u8" required>
+            <button type="submit">Upload and cast</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Cast URL</h2>
+        <form id="url-form">
+            <label for="video-url">Video URL (mp4 / m3u8)</label>
+            <input id="video-url" type="url" placeholder="https://example.com/video.mp4" required>
+            <label for="video-title">Title (optional)</label>
+            <input id="video-title" type="text" placeholder="Sample title">
+            <button type="submit">Cast URL</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>AirPlay Pairing</h2>
+        <p id="airplay-pair-hint">Select an AirPlay2 device to pair.</p>
+        <div class="actions">
+            <button id="airplay-pair-start" type="button">Start Pairing</button>
+            <button id="airplay-pair-cancel" type="button" class="ghost-btn">Cancel Pairing</button>
+        </div>
+        <div class="field-row">
+            <label for="airplay-pin">PIN</label>
+            <input id="airplay-pin" type="text" inputmode="numeric" placeholder="1234">
+            <button id="airplay-pair-finish" type="button">Finish Pairing</button>
+        </div>
+        <p id="airplay-pair-session" class="muted"></p>
+    </section>
+
+    <section class="panel">
+        <h2>Controls</h2>
+        <div class="actions">
+            <button id="control-play" type="button">Play</button>
+            <button id="control-pause" type="button">Pause</button>
+            <button id="control-stop" type="button">Stop</button>
+        </div>
+        <div class="field-row">
+            <label for="seek-sec">Seek seconds</label>
+            <input id="seek-sec" type="number" min="0" value="0">
+            <button id="control-seek" type="button">Seek</button>
+        </div>
+        <div class="field-row">
+            <label for="volume-value">Volume</label>
+            <input id="volume-value" type="range" min="0" max="100" value="30">
+            <span id="volume-label">30</span>
+            <button id="control-volume" type="button">Set volume</button>
+        </div>
+        <div class="field-row">
+            <label for="mute-value">Mute</label>
+            <input id="mute-value" type="checkbox">
+            <button id="control-mute" type="button">Set mute</button>
+        </div>
+        <p id="control-hint" class="muted"></p>
+    </section>
+
+    <section class="panel">
+        <h2>Recent Sources</h2>
+        <ul id="recent-list" class="recent-list"></ul>
+    </section>
+</main>
+
+<div id="message" class="message" aria-live="polite"></div>
+
+<script>
+    window.VIDEODROP_CONFIG = {
+        pollIntervalMs: {{ poll_interval_ms | tojson }}
+    };
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
